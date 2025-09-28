@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pyramid</title>
+    <style>
+        :root {
+            --pyramid-button-background: #e0e0e0;
+            --pyramid-button-hover-background: #34495e;
+            --success-color: #27ae60;
+            --failure-color: #e74c3c;
+            --secondary-color: #3498db;
+            --background-color: #f0f0f0;
+            --text-color: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            padding: 0;
+            margin: 0;
+            max-width: 100vw;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--background-color);
+            font-family: sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .gameBox {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            width: 100%;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+
+        .targetValueBox {
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-items: center;
+            background: #fff;
+            max-width: min(60%, 350px);
+            width: 100%;
+            border: 2px solid var(--secondary-color);
+            margin-bottom: 0;
+        }
+
+        #targetHeaderText {
+            font-weight: 600;
+            width: 100%;
+            background: var(--secondary-color);
+            margin: 0;
+            text-align: center;
+            padding: min(12px, 3vw);
+            box-sizing: border-box;
+            font-size: min(1.15em, 4vw);
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        #targetValueDisplay {
+            text-align: center;
+            background-color: #fff;
+            font-weight: bold;
+            font-size: min(2em, 8vw);
+            height: 80%;
+            width: 100%;
+            margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .gameElements {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 100vw;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .mainGame {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: min(20px, 4vw);
+            min-height: 100vh;
+            justify-content: center;
+            padding: min(20px, 4vw) min(10px, 2vw);
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .solutionsSection {
+            width: 100%;
+            min-height: 50vh;
+            padding: 40px 10px;
+            margin-top: 50px;
+        }
+
+        .focusedElements {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+            max-width: 95vw;
+            box-sizing: border-box;
+            padding: 10px;
+        }
+
+        .gameOverview {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: transparent;
+            padding: min(20px, 4vw);
+            margin-bottom: min(30px, 5vw);
+            max-width: 100vw;
+            box-sizing: border-box;
+            position: relative;
+            gap: min(20px, 4vw);
+        }
+
+        .gameOverview h2 {
+            margin: 10px 0;
+            color: var(--text-color);
+            font-size: min(1.4em, 5vw);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .gameOverview h2:first-child {
+            margin-top: 0;
+        }
+
+        .gameOverview h2:last-of-type {
+            margin-bottom: 15px;
+        }
+
+        #targetValueDisplay {
+            color: var(--secondary-color);
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        #foundAnswersCounterValue {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        #totalSolutionsCounterValue {
+            color: var(--text-color);
+            font-weight: bold;
+        }
+
+        .currentFormulaBox {
+            display: flex;
+            align-items: center;
+            gap: min(12px, 2.5vw);
+            padding: min(20px, 4vw);
+            border-radius: 12px;
+            background: #fff;
+            margin: 0;
+            min-height: 80px;
+            max-width: 100%;
+            overflow: hidden;
+            box-sizing: border-box;
+            border: 2px solid #e0e0e0;
+        }
+
+        .currentFormulaParam {
+            width: min(65px, 13vw);
+            height: min(65px, 13vw);
+            font-size: min(20px, 4vw);
+            border-radius: 8px;
+            background: var(--pyramid-button-background);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+            font-weight: 600;
+            flex-shrink: 0;
+            border: 2px solid #ccc;
+        }
+
+        .currentFormulaEquals {
+            font-size: min(26px, 5vw);
+            font-weight: 700;
+            color: var(--text-color);
+            margin: 0 min(8px, 1.5vw);
+            flex-shrink: 0;
+        }
+
+        .currentFormulaResult {
+            width: min(70px, 14vw);
+            height: min(65px, 13vw);
+            font-size: min(20px, 4vw);
+            border-radius: 8px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+            font-weight: 700;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            border: 2px solid var(--secondary-color);
+        }
+
+        .pyramid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: min(10px, 2vw);
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .pyramidRow {
+            display: flex;
+            justify-content: center;
+            gap: min(10px, 2vw);
+            max-width: 100%;
+        }
+
+        .pyramidButton {
+            width: min(70px, 15vw);
+            aspect-ratio: 1 / 1;
+            font-size: min(24px, 4vw);
+            border: 2px solid #000;
+            border-radius: 10px;
+            background-color: var(--pyramid-button-background);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .pyramidButton input[type="checkbox"] {
+            display: none;
+        }
+
+        .pyramidButton .pyramidButtonText {
+            color: var(--text-color);
+            transition: color 0.2s ease;
+        }
+
+        .pyramidButton:hover,
+        .pyramidButton:has(input:checked) {
+            background-color: var(--pyramid-button-hover-background);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .pyramidButton:hover .pyramidButtonText,
+        .pyramidButton:has(input:checked) .pyramidButtonText {
+            color: #fff;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .undiscoveredAnswerItem {
+            color: #7f8c8d;
+        }
+
+        .discoveredAnswerItem {
+            color: #27ae60;
+        }
+
+        .revealedAnswerItem {
+            color: var(--failure-color);
+        }
+
+        .answersBox {
+            margin-top: 20px;
+            width: 100%;
+            box-sizing: border-box;
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 2px solid #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        .answersBoxHeader {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            box-sizing: border-box;
+            padding: 5px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .answersBoxHeader h3 {
+            margin: 10px 0;
+            color: var(--text-color);
+            font-size: 1.4em;
+        }
+
+        #answersList {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            list-style: none;
+            padding: 10px;
+            margin: 15px 0;
+            background-color: #f9f9f9;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            justify-content: center;
+            box-sizing: border-box;
+            width: 100%;
+            overflow: hidden;
+            min-width: 100%;
+        }
+
+        #answersList li {
+            padding: 4px 6px;
+            border-radius: 5px;
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            font-family: monospace;
+            font-size: min(12px, 2.5vw);
+            text-align: center;
+            box-sizing: border-box;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            word-break: break-all;
+            flex: 1 1 auto;
+            max-width: 100%;
+        }
+
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            background-color: #e64a19;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        #foundAnswersCounter {
+            display: inline-block
+        }
+    </style>
+</head>
+
+<body>
+    <div class="gameBox">
+        <div class="gameElements">
+            <div class="mainGame">
+                <div class="gameOverview">
+                    <div class="targetValueBox">
+                        <p id="targetHeaderText">Target</p>
+                        <p id="targetValueDisplay">?</p>
+                    </div>
+                    <div class="currentFormulaBox">
+                        <div class="currentFormulaParam" id="currentFormulaParamOne">
+                        </div>
+                        <div class="currentFormulaParam" id="currentFormulaParamTwo">
+                        </div>
+                        <div class="currentFormulaParam" id="currentFormulaParamThree">
+                        </div>
+                        <div class="currentFormulaEquals">=</div>
+                        <div class="currentFormulaResult" id="currentFormulaResult">
+                        </div>
+                    </div>
+                </div>
+                <div class="pyramid">
+                    <div class="pyramidRow" id="pyramidRowOne">
+                        <label class="pyramidButton" for="pyramidButtonOne">
+                            <input type="checkbox" id="pyramidButtonOne" data-pyramid-id="a" data-pyramid-value="null"
+                                disabled>
+                            <span class="pyramidButtonText"></span>
+                        </label>
+                    </div>
+                    <div class="pyramidRow" id="pyramidRowTwo">
+                        <label class="pyramidButton" for="pyramidButtonTwo">
+                            <input type="checkbox" id="pyramidButtonTwo" data-pyramid-id="b" data-pyramid-value="null"
+                                disabled>
+                            <span class="pyramidButtonText"></span>
+                        </label>
+                        <label class="pyramidButton" for="pyramidButtonThree">
+                            <input type="checkbox" id="pyramidButtonThree" data-pyramid-id="c" data-pyramid-value="null"
+                                disabled>
+                            <span class="pyramidButtonText"></span>
+                        </label>
+                    </div>
+                    <div class="pyramidRow" id="pyramidRowThree">
+                        <label class="pyramidButton" for="pyramidButtonFour">
+                            <input type="checkbox" id="pyramidButtonFour" data-pyramid-id="d" data-pyramid-value="null"
+                                disabled>
+                            <span class="pyramidButtonText"></span>
+                        </label>
+                        <label class="pyramidButton" for="pyramidButtonFive">
+                            <input type="checkbox" id="pyramidButtonFive" data-pyramid-id="e" data-pyramid-value="null"
+                                disabled>
+                            <span class="pyramidButtonText"></span>
+                        </label>
+                        <label class="pyramidButton" for="pyramidButtonSix">
+                            <input type="checkbox" id="pyramidButtonSix" data-pyramid-id="f" data-pyramid-value="null"
+                                disabled>
+                            <span class="pyramidButtonText"></span>
+                        </label>
+                    </div>
+                    <div class="pyramidRow" id="pyramidRowFour">
+                        <label class="pyramidButton" for="pyramidButtonSeven">
+                            <input type="checkbox" id="pyramidButtonSeven" data-pyramid-id="g" data-pyramid-value="null"
+                                disabled>
+                            <span class="pyramidButtonText"></span>
+                        </label>
+                        <label class="pyramidButton" for="pyramidButtonEight">
+                            <input type="checkbox" id="pyramidButtonEight" data-pyramid-id="h" data-pyramid-value="null"
+                                disabled>
+                            <span class="pyramidButtonText"></span>
+                        </label>
+                        <label class="pyramidButton" for="pyramidButtonNine">
+                            <input type="checkbox" id="pyramidButtonNine" data-pyramid-id="i" data-pyramid-value="null"
+                                disabled>
+                            <span class="pyramidButtonText"></span>
+                        </label>
+                        <label class="pyramidButton" for="pyramidButtonTen">
+                            <input type="checkbox" id="pyramidButtonTen" data-pyramid-id="j" data-pyramid-value="null"
+                                disabled>
+                            <span class="pyramidButtonText"></span>
+                        </label>
+                    </div>
+                </div>
+                <button id="generateValuesButton" onclick="initializeNewGame()">New Game</button>
+            </div>
+            <div class="solutionsSection">
+                <div class="answersBox">
+                    <div class="answersBoxHeader">
+                        <h3>Possible Solutions</h3>
+                        <p id="foundAnswersCounter">Found: <span id="foundAnswersCounterValue">0</span> / <span
+                                id="totalSolutionsCounterValue">?</span>
+                        </p>
+                    </div>
+                    <ul id="answersList">
+                    </ul>
+                    <div class="controls">
+                        <button id="revealAnswersButton" onclick="revealAnswers()">Reveal Answers</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const gameConfig = {
+            minButtonValue: 1,
+            maxButtonValue: 20,
+            minTargetValue: 1,
+            maxTargetValue: 20
+        };
+
+        let gameState = {
+            pyramidValues: {},
+            targetValue: null,
+            possibleCombinations: [],
+            totalPossibleSolutions: 0,
+            selectedButtons: []
+        };
+
+        let buttons = document.querySelectorAll('.pyramidButton input[type="checkbox"]');
+        buttons.forEach(button => {
+            button.addEventListener('change', (event) => {
+                if (button.checked) {
+                    console.log(`Button ${button.dataset.pyramidId} selected`);
+
+                    // Reset if we already have 3 selections
+                    if (gameState.selectedButtons.length >= 3) {
+                        clearAllSelections();
+                    }
+
+                    gameState.selectedButtons.push(button.dataset.pyramidId);
+
+                    // Update formula display immediately when buttons are selected
+                    updateFormulaDisplay();
+                } else {
+                    console.log(`Button ${button.dataset.pyramidId} deselected`);
+                    // Remove from selected buttons array
+                    const index = gameState.selectedButtons.indexOf(button.dataset.pyramidId);
+                    if (index > -1) {
+                        gameState.selectedButtons.splice(index, 1);
+                    }
+
+                    // Update formula display after deselection
+                    updateFormulaDisplay();
+                }
+            });
+        });
+
+        function clearAllSelections() {
+            buttons.forEach(btn => {
+                btn.checked = false;
+            });
+            gameState.selectedButtons = [];
+            clearFormulaDisplay();
+        }
+
+        function clearFormulaDisplay() {
+            document.getElementById('currentFormulaParamOne').textContent = '';
+            document.getElementById('currentFormulaParamTwo').textContent = '';
+            document.getElementById('currentFormulaParamThree').textContent = '';
+            document.getElementById('currentFormulaResult').textContent = '';
+
+            if (gameState.selectedButtons.length === 0) {
+                document.getElementById('currentFormulaResult').style.fontSize = '14px';
+                document.getElementById('currentFormulaResult').style.color = '';
+            } else {
+                document.getElementById('currentFormulaResult').style.fontSize = '18px';
+                document.getElementById('currentFormulaResult').style.color = '';
+            }
+        }
+
+        function updateFormulaDisplay() {
+            // Clear all formula elements first
+            document.getElementById('currentFormulaParamOne').textContent = '';
+            document.getElementById('currentFormulaParamTwo').textContent = '';
+            document.getElementById('currentFormulaParamThree').textContent = '';
+            document.getElementById('currentFormulaResult').textContent = '';
+
+            // If no buttons selected, return early
+            if (gameState.selectedButtons.length === 0) {
+                return;
+            }
+
+            // Fill in the selected values
+            const selectedValues = gameState.selectedButtons.map(id => gameState.pyramidValues[id]);
+
+            if (selectedValues.length >= 1) {
+                document.getElementById('currentFormulaParamOne').textContent = `${selectedValues[0].value}`;
+            }
+            if (selectedValues.length >= 2) {
+                document.getElementById('currentFormulaParamTwo').textContent = `${niceOperators(selectedValues[1].operator)}${selectedValues[1].value}`;
+            }
+            if (selectedValues.length >= 3) {
+                document.getElementById('currentFormulaParamThree').textContent = `${niceOperators(selectedValues[2].operator)}${selectedValues[2].value}`;
+
+                // Only calculate result when we have all 3 values
+                const result = evaluateExpression(selectedValues[0], selectedValues[1], selectedValues[2]);
+                document.getElementById('currentFormulaResult').textContent = result !== null ? Math.round(result * 100) / 100 : "Error";
+
+                // Check if this is a correct solution
+                if (result !== null && Math.abs(result - gameState.targetValue) < 0.0001) {
+                    let foundCount = parseInt(document.getElementById('foundAnswersCounterValue').textContent);
+                    document.getElementById('foundAnswersCounterValue').textContent = foundCount + 1;
+
+                    // Visual feedback for correct solution
+                    document.getElementById('currentFormulaResult').style.backgroundColor = 'var(--success-color)';
+                    document.getElementById('currentFormulaResult').style.color = '#fff';
+
+                    // Mark the discovered answer in the answers list
+                    const answersListItems = document.querySelectorAll('#answersList li');
+                    answersListItems.forEach(item => {
+                        if (item.dataset.expression === `${selectedValues[0].value} ${selectedValues[1].operator} ${selectedValues[1].value} ${selectedValues[2].operator} ${selectedValues[2].value}`) {
+                            item.classList.remove('undiscoveredAnswerItem');
+                            item.classList.add('discoveredAnswerItem');
+                            item.textContent = `${selectedValues[0].value} ${niceOperators(selectedValues[1].operator)} ${selectedValues[1].value} ${niceOperators(selectedValues[2].operator)} ${selectedValues[2].value} = ${result}`;
+                        }
+                    });
+
+                    setTimeout(() => {
+                        document.getElementById('currentFormulaResult').style.backgroundColor = '';
+                        document.getElementById('currentFormulaResult').style.color = '';
+                        clearAllSelections();
+                    }, 2000);
+
+                    if (foundCount + 1 >= gameState.totalPossibleSolutions) {
+                        buttons.forEach(btn => {
+                            btn.disabled = true;
+                            // Apply styling to the label (pyramidButton) instead of the hidden input
+                            const label = btn.closest('.pyramidButton');
+                            if (label) {
+                                label.style.backgroundColor = "var(--success-color)";
+                                label.style.color = "#fff";
+                            }
+                        });
+                    }
+                } else if (selectedValues.length === 3) {
+                    // Reset styles if not correct
+                    document.getElementById('currentFormulaResult').style.backgroundColor = 'var(--failure-color)';
+                    document.getElementById('currentFormulaResult').style.color = '#fff';
+
+                    setTimeout(() => {
+                        document.getElementById('currentFormulaResult').style.backgroundColor = '';
+                        document.getElementById('currentFormulaResult').style.color = '';
+                        clearAllSelections();
+                    }, 2000);
+                }
+            }
+        }
+
+        function generatePyramidValues() {
+            const operators = ['+', '-', '*', '/'];
+            const buttonIds = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
+
+            // Initialize pyramid values
+            gameState.pyramidValues = {};
+            const usedCombinations = new Set();
+
+            buttonIds.forEach(id => {
+                let value, operator, combination;
+                let attempts = 0;
+                const maxAttempts = 100; // Prevent infinite loops
+
+                do {
+                    value = Math.floor(Math.random() * (gameConfig.maxButtonValue - gameConfig.minButtonValue + 1)) + gameConfig.minButtonValue;
+                    operator = operators[Math.floor(Math.random() * operators.length)];
+                    combination = `${operator}${value}`;
+                    attempts++;
+                } while (usedCombinations.has(combination) && attempts < maxAttempts);
+
+                // If we couldn't find a unique combination after max attempts, just use what we have
+                usedCombinations.add(combination);
+                gameState.pyramidValues[id] = { value, operator };
+
+                const button = document.querySelector(`input[data-pyramid-id="${id}"]`);
+                const displayValue = `${operator}${value}`;
+                const displayValueWithNiceOp = `${niceOperators(operator)}${value}`;
+
+                button.dataset.pyramidValue = displayValue;
+                button.nextElementSibling.textContent = displayValueWithNiceOp;
+                button.disabled = false;
+            });
+
+            // Generate target value
+            gameState.targetValue = Math.floor(Math.random() * (gameConfig.maxTargetValue - gameConfig.minTargetValue + 1)) + gameConfig.minTargetValue;
+            document.getElementById('targetValueDisplay').textContent = gameState.targetValue;
+        }
+
+        function resetGame() {
+            // Reset UI
+            buttons.forEach(button => {
+                button.checked = false;
+                button.dataset.pyramidValue = "null";
+                button.nextElementSibling.textContent = "";
+                button.disabled = false;
+                // Reset label styling
+                const label = button.closest('.pyramidButton');
+                if (label) {
+                    label.style.backgroundColor = "";
+                    label.style.color = "";
+                }
+            });
+
+            document.getElementById('targetValueDisplay').textContent = "?";
+            document.getElementById('foundAnswersCounterValue').textContent = "0";
+            document.getElementById('totalSolutionsCounterValue').textContent = "?";
+            document.getElementById('answersList').innerHTML = '';
+
+            // Reset game state
+            gameState = {
+                pyramidValues: {},
+                targetValue: null,
+                possibleCombinations: [],
+                totalPossibleSolutions: 0,
+                selectedButtons: []
+            };
+
+            // Clear formula display
+            clearFormulaDisplay();
+        }
+
+        function applyOperation(value, operator, operand) {
+            switch (operator) {
+                case '+': return value + operand;
+                case '-': return value - operand;
+                case '*': return value * operand;
+                case '/': return operand !== 0 ? value / operand : null;
+                default: return null;
+            }
+        }
+
+        function evaluateExpression(first, second, third) {
+            const isSecondHighPrecedence = ['*', '/'].includes(second.operator);
+            const isThirdHighPrecedence = ['*', '/'].includes(third.operator);
+
+            let result = first.value;
+
+            if (isSecondHighPrecedence && !isThirdHighPrecedence) {
+                // Apply second operation first, then third
+                result = applyOperation(result, second.operator, second.value);
+                if (result === null) return null;
+                result = applyOperation(result, third.operator, third.value);
+            } else if (!isSecondHighPrecedence && isThirdHighPrecedence) {
+                // Apply third operation to second operand, then apply second operation
+                const intermediateResult = applyOperation(second.value, third.operator, third.value);
+                if (intermediateResult === null) return null;
+                result = applyOperation(result, second.operator, intermediateResult);
+            } else {
+                // Same precedence or both high precedence - evaluate left to right
+                result = applyOperation(result, second.operator, second.value);
+                if (result === null) return null;
+                result = applyOperation(result, third.operator, third.value);
+            }
+
+            return result;
+        }
+
+        function calculateAllSolutions() {
+            const buttonKeys = Object.keys(gameState.pyramidValues);
+            const solutions = [];
+
+            // Try all combinations of 3 different buttons
+            for (let i = 0; i < buttonKeys.length; i++) {
+                for (let j = 0; j < buttonKeys.length; j++) {
+                    for (let k = 0; k < buttonKeys.length; k++) {
+                        if (i === j || i === k || j === k) continue;
+
+                        const first = gameState.pyramidValues[buttonKeys[i]];
+                        const second = gameState.pyramidValues[buttonKeys[j]];
+                        const third = gameState.pyramidValues[buttonKeys[k]];
+                        const buttonOrder = [buttonKeys[i], buttonKeys[j], buttonKeys[k]];
+
+                        const result = evaluateExpression(first, second, third);
+
+                        if (result !== null && Math.abs(result - gameState.targetValue) < 0.0001) {
+                            solutions.push({
+                                buttons: buttonOrder,
+                                expression: `${first.value} ${second.operator} ${second.value} ${third.operator} ${third.value}`,
+                                result: result
+                            });
+                            const answersList = document.getElementById('answersList');
+                            const listItem = document.createElement('li');
+                            listItem.textContent = `? ? ? = ${result}`;
+                            listItem.classList.add('undiscoveredAnswerItem');
+                            listItem.dataset.expression = `${first.value} ${second.operator} ${second.value} ${third.operator} ${third.value}`;
+                            answersList.appendChild(listItem);
+                        }
+                    }
+                }
+            }
+
+            gameState.possibleCombinations = solutions;
+            gameState.totalPossibleSolutions = solutions.length;
+
+            document.getElementById('totalSolutionsCounterValue').textContent = solutions.length;
+
+            console.log(`Found ${solutions.length} solutions:`);
+            solutions.forEach((combo, index) => {
+                console.log(`${index + 1}: [${combo.buttons.join(', ')}] = ${combo.expression} = ${combo.result}`);
+            });
+
+            if (solutions.length === 0) {
+                console.log("No solutions found for this configuration.");
+                initializeNewGame();
+            }
+        }
+
+        function revealAnswers() {
+            const answerItemListItems = document.querySelectorAll('#answersList li');
+            answerItemListItems.forEach(item => {
+                if (item.classList.contains('undiscoveredAnswerItem')) {
+                    item.classList.remove('undiscoveredAnswerItem');
+                    item.classList.add('revealedAnswerItem');
+                    // Apply nice operators to the expression before displaying
+                    const originalExpression = item.dataset.expression;
+                    const niceExpression = originalExpression.replace(/\+/g, niceOperators('+')).replace(/\-/g, niceOperators('-')).replace(/\*/g, niceOperators('*')).replace(/\//g, niceOperators('/'));
+                    item.textContent = `${niceExpression} = ${gameState.targetValue}`;
+                }
+            });
+        }
+
+        function niceOperators(op) {
+            switch (op) {
+                case '+': return '＋';
+                case '-': return '－';
+                case '*': return '×';
+                case '/': return '÷';
+                default: return op;
+            }
+        }
+
+        function initializeNewGame() {
+            resetGame();
+            generatePyramidValues();
+            calculateAllSolutions();
+        }
+
+
+    </script>
+
+</body>
+
+</html>
